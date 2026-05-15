@@ -1,0 +1,29 @@
+# render.yaml — Deploy both services to Render.com
+# Push this file to your GitHub repo root, then connect repo on render.com
+
+services:
+  # ── FastAPI Backend ──────────────────────────────────────────────────────
+  - type: web
+    name: tailortalk-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false          # Set this manually in Render dashboard
+      - key: GOOGLE_DRIVE_FOLDER_ID
+        sync: false
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false          # Paste full JSON string here
+
+  # ── Streamlit Frontend ───────────────────────────────────────────────────
+  - type: web
+    name: tailortalk-frontend
+    runtime: python
+    rootDir: frontend
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0
+    envVars:
+      - key: BACKEND_URL
+        value: https://tailortalk-backend.onrender.com   # update with your backend URL
